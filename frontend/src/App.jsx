@@ -94,6 +94,7 @@ function Register() {
 
 function Tasks() {
   const [tasks, setTasks] = useState([]);
+  const [filter, setFilter] = useState("all");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [selectedImage, setSelectedImage] = useState(null);
@@ -123,7 +124,11 @@ function Tasks() {
 
     return () => URL.revokeObjectURL(imageURL);
   }, [selectedImage]);
-
+  const filteredTasks = tasks.filter((task) => {
+    if (filter === "pending") return !task.completed;
+    if (filter === "completed") return task.completed;
+    return true;
+  });
   const fetchTasks = async () => {
     try {
       const response = await axios.get(`${API}/tasks`, config);
@@ -276,8 +281,14 @@ function Tasks() {
 
       <h2>My Tasks</h2>
 
+      <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
+        <button onClick={() => setFilter("all")}>All Tasks</button>
+        <button onClick={() => setFilter("pending")}>Pending</button>
+        <button onClick={() => setFilter("completed")}>Completed</button>
+      </div>
+
       <div>
-        {tasks.map((task) => (
+        {filteredTasks.map((task) => (
           <div key={task._id} className="task-card">
             <h3>{task.title}</h3>
             <p>{task.description}</p>
