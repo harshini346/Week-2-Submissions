@@ -13,6 +13,7 @@ app.use(express.json());
 
 // API Routes
 app.use("/api/tasks", require("./routes/taskRoutes"));
+app.use("/api/auth", require("./Assigment-2/routes/authRoutes"));
 
 // Home route
 app.get("/", (req, res) => {

@@ -1,11 +1,15 @@
 const express = require("express");
 const router = express.Router();
 const Task = require("../models/Task");
+const protect = require("../middleware/authMiddleware");
 
-// GET all tasks
+// Protect all task routes
+router.use(protect);
+
+// GET all tasks belonging to logged-in user
 router.get("/", async (req, res) => {
     try {
-        const tasks = await Task.find();
+        const tasks = await Task.find({ user: req.userId });
         res.json(tasks);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -15,7 +19,10 @@ router.get("/", async (req, res) => {
 // GET a single task
 router.get("/:id", async (req, res) => {
     try {
-        const task = await Task.findById(req.params.id);
+        const task = await Task.findOne({
+            _id: req.params.id,
+            user: req.userId
+        });
 
         if (!task) {
             return res.status(404).json({ message: "Task not found" });
@@ -32,7 +39,8 @@ router.post("/", async (req, res) => {
     try {
         const task = new Task({
             title: req.body.title,
-            description: req.body.description
+            description: req.body.description,
+            user: req.userId
         });
 
         const savedTask = await task.save();
@@ -45,9 +53,15 @@ router.post("/", async (req, res) => {
 // UPDATE a task
 router.put("/:id", async (req, res) => {
     try {
-        const updatedTask = await Task.findByIdAndUpdate(
-            req.params.id,
-            req.body,
+        const updates = {};
+
+        if (req.body.title !== undefined) updates.title = req.body.title;
+        if (req.body.description !== undefined) updates.description = req.body.description;
+        if (req.body.completed !== undefined) updates.completed = req.body.completed;
+
+        const updatedTask = await Task.findOneAndUpdate(
+            { _id: req.params.id, user: req.userId },
+            updates,
             { new: true, runValidators: true }
         );
 
@@ -64,7 +78,10 @@ router.put("/:id", async (req, res) => {
 // DELETE a task
 router.delete("/:id", async (req, res) => {
     try {
-        const deletedTask = await Task.findByIdAndDelete(req.params.id);
+        const deletedTask = await Task.findOneAndDelete({
+            _id: req.params.id,
+            user: req.userId
+        });
 
         if (!deletedTask) {
             return res.status(404).json({ message: "Task not found" });

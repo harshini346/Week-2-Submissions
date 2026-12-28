@@ -1,0 +1,120 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6fb;
+  color: #252641;
+}
+
+.app {
+  max-width: 750px;
+  margin: 50px auto;
+  padding: 30px;
+}
+
+h1 {
+  text-align: center;
+  color: #5146a5;
+  font-size: 36px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #777;
+  margin-bottom: 35px;
+}
+
+.task-form {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px #0000000d;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+button {
+  background: #6255c7;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #493da5;
+}
+
+h2 {
+  margin-top: 35px;
+}
+
+.task-card {
+  background: white;
+  padding: 20px;
+  margin: 15px 0;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  box-shadow: 0 3px 10px #0000000a;
+}
+
+.task-card h3 {
+  margin-top: 0;
+}
+
+.completed {
+  text-decoration: line-through;
+  color: #999;
+}
+
+.task-card span {
+  color: #6255c7;
+  font-size: 13px;
+}
+
+.task-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.delete-btn {
+  background: #e05252;
+}
+
+.delete-btn:hover {
+  background: #bd3030;
+}
+
+@media (max-width: 600px) {
+  .app {
+    margin: 20px auto;
+    padding: 15px;
+  }
+
+  .task-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
