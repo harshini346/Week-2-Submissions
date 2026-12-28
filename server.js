@@ -14,6 +14,10 @@ app.use(express.json());
 // API Routes
 app.use("/api/tasks", require("./routes/taskRoutes"));
 app.use("/api/auth", require("./Assigment-2/routes/authRoutes"));
+app.use("/api/upload", require("./routes/uploadRoutes"));
+
+// Serve uploaded images
+app.use("/uploads", express.static("uploads"));
 
 // Home route
 app.get("/", (req, res) => {

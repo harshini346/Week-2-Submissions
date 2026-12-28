@@ -11,6 +11,7 @@ import axios from "axios";
 import "./App.css";
 
 const API = "http://localhost:5000/api";
+const SERVER = "http://localhost:5000";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -37,20 +38,10 @@ function Login() {
     <div className="container">
       <h1>Login</h1>
       <form onSubmit={login}>
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+        <input type="email" placeholder="Email" value={email}
+          onChange={(e) => setEmail(e.target.value)} required />
+        <input type="password" placeholder="Password" value={password}
+          onChange={(e) => setPassword(e.target.value)} required />
         <button type="submit">Login</button>
       </form>
       {error && <p>{error}</p>}
@@ -70,9 +61,7 @@ function Register() {
     e.preventDefault();
     try {
       const response = await axios.post(`${API}/auth/register`, {
-        name,
-        email,
-        password
+        name, email, password
       });
       setMessage(response.data.message);
       setTimeout(() => navigate("/"), 1000);
@@ -89,27 +78,12 @@ function Register() {
     <div className="container">
       <h1>Create Account</h1>
       <form onSubmit={register}>
-        <input
-          type="text"
-          placeholder="Full Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+        <input type="text" placeholder="Full Name" value={name}
+          onChange={(e) => setName(e.target.value)} required />
+        <input type="email" placeholder="Email" value={email}
+          onChange={(e) => setEmail(e.target.value)} required />
+        <input type="password" placeholder="Password" value={password}
+          onChange={(e) => setPassword(e.target.value)} required />
         <button type="submit">Register</button>
       </form>
       {message && <p>{message}</p>}
@@ -122,6 +96,10 @@ function Tasks() {
   const [tasks, setTasks] = useState([]);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [preview, setPreview] = useState("");
+  const [uploadedImages, setUploadedImages] = useState([]);
+  const [uploadMessage, setUploadMessage] = useState("");
   const navigate = useNavigate();
 
   const token = localStorage.getItem("token");
@@ -129,6 +107,22 @@ function Tasks() {
   const config = {
     headers: { Authorization: `Bearer ${token}` }
   };
+
+  useEffect(() => {
+    fetchTasks();
+  }, []);
+
+  useEffect(() => {
+    if (!selectedImage) {
+      setPreview("");
+      return;
+    }
+
+    const imageURL = URL.createObjectURL(selectedImage);
+    setPreview(imageURL);
+
+    return () => URL.revokeObjectURL(imageURL);
+  }, [selectedImage]);
 
   const fetchTasks = async () => {
     try {
@@ -140,18 +134,10 @@ function Tasks() {
     }
   };
 
-  useEffect(() => {
-    fetchTasks();
-  }, []);
-
   const addTask = async (e) => {
     e.preventDefault();
     try {
-      await axios.post(
-        `${API}/tasks`,
-        { title, description },
-        config
-      );
+      await axios.post(`${API}/tasks`, { title, description }, config);
       setTitle("");
       setDescription("");
       fetchTasks();
@@ -182,6 +168,38 @@ function Tasks() {
     }
   };
 
+  const uploadImage = async (e) => {
+    e.preventDefault();
+
+    if (!selectedImage) {
+      setUploadMessage("Please select an image first.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("image", selectedImage);
+
+    try {
+      const response = await axios.post(
+        `${API}/upload`,
+        formData,
+        config
+      );
+
+      setUploadedImages((previous) => [
+        ...previous,
+        `${SERVER}${response.data.imageUrl}`
+      ]);
+
+      setUploadMessage("Image uploaded successfully!");
+      setSelectedImage(null);
+    } catch (error) {
+      setUploadMessage(
+        error.response?.data?.message || "Image upload failed."
+      );
+    }
+  };
+
   const logout = () => {
     localStorage.removeItem("token");
     navigate("/");
@@ -208,6 +226,55 @@ function Tasks() {
         />
         <button type="submit">Add Task</button>
       </form>
+
+      <hr />
+
+      <h2>Upload Image</h2>
+
+      <form onSubmit={uploadImage}>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(e) => {
+            setSelectedImage(e.target.files[0] || null);
+            setUploadMessage("");
+          }}
+        />
+
+        {preview && (
+          <div>
+            <h3>Image Preview</h3>
+            <img
+              src={preview}
+              alt="Selected preview"
+              style={{ width: "200px", maxHeight: "200px", objectFit: "contain" }}
+            />
+          </div>
+        )}
+
+        <button type="submit" disabled={!selectedImage}>
+          Upload Image
+        </button>
+      </form>
+
+      {uploadMessage && <p>{uploadMessage}</p>}
+
+      <h2>Uploaded Images</h2>
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "15px" }}>
+        {uploadedImages.map((image, index) => (
+          <img
+            key={index}
+            src={image}
+            alt={`Uploaded ${index + 1}`}
+            style={{ width: "200px", height: "200px", objectFit: "cover" }}
+          />
+        ))}
+      </div>
+
+      <hr />
+
+      <h2>My Tasks</h2>
 
       <div>
         {tasks.map((task) => (
